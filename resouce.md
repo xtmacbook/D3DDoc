@@ -1,0 +1,17 @@
+# Resource
+
+`Resource descriptors` and `descriptor heaps` are key concepts of a new resource binding model introduced in Direct3D12. A descriptor is a `small` block of data that fully describes an object to the `GPU`, in a GPU specific opaque format. Descriptor heap is essentially `an array` of descriptors.
+
+Every pipeline state incorporates a `root signature` that defines how shader registers are mapped to the descriptors in the bound descriptor heaps. `Resource binding` is a `two-stage` process: 
+- shader register is first mapped to the descriptor in a descriptor heap as defined by the root signature. 
+- The descriptor (which may be SRV, UAV, CBV or Sampler) then references the resource in GPU memory. The picture below illustrates simplified view of the D3D12 resource binding model.
+<img src="https://img2024.cnblogs.com/blog/2317757/202605/2317757-20260514094233333-576842650.png">
+
+
+For GPU to be able to access descriptors in the heap, the heap must be `shader-visisble`. Only the first two heap types (CBV_SRV_UAV and SAMPLER) can be `shader visible`. RTV and DSV heaps are only `CPU-visible`. The `size` of the CPU-only descriptor heap is only limited by the available `CPU memory`. The size of the shader-visible descriptor heap has more strict limitations. While CBV_SRV_UAV heap can hold as many as 1,000,000 descriptors or more, the maximum number of samplers in a shader-visible descriptor heap is only 2048 (see D3D12 Hardware Tiers on MSDN). As a result, not all `descriptor handles` can be stored in a shader-visible descriptor heap, and it is responsibility of D3D12 application to make sure that all descriptor handles required for rendering are in GPU-visible heaps. This article describes a descriptor heap management system implemented in Diligent Engine 2.0.
+
+## Overview
+
+ 
+ 
+<img src="https://img2024.cnblogs.com/blog/2317757/202605/2317757-20260514095108503-786043133.png">
